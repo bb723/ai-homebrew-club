@@ -204,7 +204,7 @@ function reminderEmail({ kind, ev, rsvp, agenda, taken, links, now }) {
   const name = String(rsvp.name || 'neighbor').trim();
   const first = name.split(/\s+/)[0];
   const pair = !!rsvp.guest_name;
-  const cap = +ev.capacity || 0;
+  const cap = capOf(ev);
   const tableLine = cap && taken != null
     ? (taken >= cap ? 'Full house: all ' + cap + ' chairs are spoken for.' : taken + ' of ' + cap + ' chairs spoken for.')
     : '';
@@ -288,6 +288,11 @@ function cardBlock(card, ev) {
 function notesText(notes) {
   return notes.map(n => '\n' + (n.plain || n.text) + (n.href ? ' ' + n.href : '')).join('');
 }
+/* the chairs at a table, or 0 when they are not counted: 500 or more means an open table */
+function capOf(ev) {
+  const c = +(ev && ev.capacity) || 0;
+  return c >= 500 ? 0 : c;
+}
 function seatsOpenLine(cap, left) {
   return cap
     ? (left > 0 ? left + ' of ' + cap + ' open, first come, first served.' : 'Full. The waitlist moves, and it is worth joining.')
@@ -304,8 +309,8 @@ function thanksEmail({ ev, person, last, taken, agenda, links, card }) {
   const w = whenLine(ev);
   const name = String(person.name || 'neighbor').trim();
   const first = name.split(/\s+/)[0];
-  const cap = +ev.capacity || 0;
-  const left = cap ? Math.max(0, cap - (taken || 0)) : 0;
+  const cap = capOf(ev);
+  const left = cap ? Math.max(0, cap - (taken || 0)) : Infinity;
   const open = !cap || left > 0;
   const seatsLine = seatsOpenLine(cap, left);
   const subject = 'Thanks for coming. The next ' + town + ' table is ' + ev.when + '.';
@@ -371,8 +376,8 @@ function nextTableEmail({ ev, person, taken, agenda, links, card, note }) {
   const time = fmtTime(ev.start_time);
   const name = String(person.name || 'neighbor').trim();
   const first = name.split(/\s+/)[0];
-  const cap = +ev.capacity || 0;
-  const left = cap ? Math.max(0, cap - (taken || 0)) : 0;
+  const cap = capOf(ev);
+  const left = cap ? Math.max(0, cap - (taken || 0)) : Infinity;
   const seatsLine = seatsOpenLine(cap, left);
   const subject = 'The next ' + town + ' table is on the calendar: ' + ev.when;
   const headline = ev.when + '.';
@@ -380,7 +385,7 @@ function nextTableEmail({ ev, person, taken, agenda, links, card, note }) {
     ? 'You are on the ' + town + ' list, so you hear first: '
     : 'You have sat with us before, so you hear first: ';
   const lede = opener + 'the next ' + town + ' meetup is on the calendar. ' +
-    (left > 0 ? left + ' of ' + cap + ' chairs are open, and it takes ten seconds to take one.' : 'The table is already full, but seats open up and the waitlist moves.');
+    (!cap ? 'Chairs are not counted at this one, and it takes ten seconds to say you are coming.' : left > 0 ? left + ' of ' + cap + ' chairs are open, and it takes ten seconds to take one.' : 'The table is already full, but seats open up and the waitlist moves.');
 
   const where = whereRow(ev);
   const buttons = [{ label: left > 0 ? 'Save my seat' : 'Join the waitlist', href: links.rsvp, primary: true }];
@@ -440,8 +445,8 @@ function weekBeforeEmail({ ev, person, kind, taken, agenda, links, card }) {
   const name = String(person.name || 'neighbor').trim();
   const first = name.split(/\s+/)[0];
   const pair = !!person.guest_name;
-  const cap = +ev.capacity || 0;
-  const left = cap ? Math.max(0, cap - (taken || 0)) : 0;
+  const cap = capOf(ev);
+  const left = cap ? Math.max(0, cap - (taken || 0)) : Infinity;
   const seated = kind === 'seat', waiting = kind === 'waitlist';
   const seatLine = seated
     ? (pair ? 'Saved for ' + name + ' and ' + person.guest_name + '.' : 'Saved for ' + name + '.') + (cap ? ' ' + Math.min(taken || 0, cap) + ' of ' + cap + ' chairs spoken for.' : '')
@@ -452,7 +457,7 @@ function weekBeforeEmail({ ev, person, kind, taken, agenda, links, card }) {
     ? 'One week out: your ' + (pair ? 'chairs are' : 'chair is') + ' saved for ' + ev.when
     : waiting
       ? 'One week out: you are on the waitlist for ' + ev.when
-      : 'One week out: ' + (left > 0 ? left + ' chair' + (left === 1 ? '' : 's') + ' open for ' : 'the table is full for ') + ev.when;
+      : 'One week out: ' + (!cap ? 'the table is open for ' : left > 0 ? left + ' chair' + (left === 1 ? '' : 's') + ' open for ' : 'the table is full for ') + ev.when;
   const headline = 'Next ' + day + '.';
   const lede = seated
     ? ev.title + ' is a week out: ' + ev.when + ', ' + w.range + '. Your ' + (pair ? 'chairs are' : 'chair is') + ' saved. If plans changed, free ' +
@@ -460,7 +465,7 @@ function weekBeforeEmail({ ev, person, kind, taken, agenda, links, card }) {
     : waiting
       ? ev.title + ' is a week out: ' + ev.when + ', ' + w.range + '. You are still on the waitlist, and chairs do open up in the last week.'
       : ev.title + ' is a week out: ' + ev.when + ', ' + w.range + '. ' +
-        (left > 0 ? left + ' of ' + cap + ' chairs are open, and it takes ten seconds to take one.' : 'The table is full, but seats open up and the waitlist moves.');
+        (!cap ? 'Chairs are not counted at this one, and it takes ten seconds to say you are coming.' : left > 0 ? left + ' of ' + cap + ' chairs are open, and it takes ten seconds to take one.' : 'The table is full, but seats open up and the waitlist moves.');
 
   const where = whereRow(ev);
   const buttons = [];
@@ -530,7 +535,7 @@ function roomSeriesEmail({ person, place, tables, links }) {
   const first = name.split(/\s+/)[0];
   const n = tables.length;
   const head = tables[0].ev, tail = tables[n - 1].ev;
-  const cap = +head.capacity || 0;
+  const cap = capOf(head);
   const sameRoom = tables.every(t => t.ev.location === head.location);
   const subject = 'Please confirm the room for the next ' + n + ' ' + town + ' tables: ' + head.when + ' to ' + tail.when;
   const headline = 'Are these rooms booked?';
@@ -597,8 +602,8 @@ function cardsEmail({ items, place }) {
     return d ? MONTHS[d.getUTCMonth()].slice(0, 3) + ' ' + d.getUTCDate() : ev.when;
   };
   const seats = it => {
-    const cap = +it.ev.capacity || 0;
-    const left = cap ? Math.max(0, cap - (it.taken || 0)) : 0;
+    const cap = capOf(it.ev);
+    const left = cap ? Math.max(0, cap - (it.taken || 0)) : Infinity;
     return cap ? (left > 0 ? left + ' of ' + cap + ' chairs open.' : 'Full; the waitlist is open.') : 'First come, first served.';
   };
   const subject = one
@@ -659,8 +664,8 @@ function signupEmail({ person, towns, links }) {
   for (const t of towns) {
     if (!t.ev) { ticket.push({ k: t.town, v: 'Nothing on the calendar yet. You hear first.' }); continue; }
     const w = whenLine(t.ev);
-    const cap = +t.ev.capacity || 0;
-    const left = cap ? Math.max(0, cap - (t.taken || 0)) : 0;
+    const cap = capOf(t.ev);
+    const left = cap ? Math.max(0, cap - (t.taken || 0)) : Infinity;
     ticket.push({ k: t.town, html: '<b style="font-weight:700">' + esc(t.ev.title) + '</b><br>' + esc(w.both) + '<br>' + esc(t.ev.location) + '<br>' + esc(seatsOpenLine(cap, left)) });
     buttons.push({ label: (left > 0 ? 'Save my seat' : 'Join the waitlist') + (towns.length > 1 ? ' in ' + t.town : ''), href: t.links.rsvp, primary: true });
   }
@@ -691,8 +696,8 @@ function signupEmail({ person, towns, links }) {
     towns.map(t => {
       if (!t.ev) return t.town + ': nothing on the calendar yet. You hear first.';
       const w = whenLine(t.ev);
-      const cap = +t.ev.capacity || 0;
-      const left = cap ? Math.max(0, cap - (t.taken || 0)) : 0;
+      const cap = capOf(t.ev);
+      const left = cap ? Math.max(0, cap - (t.taken || 0)) : Infinity;
       return t.ev.title + '\nWhen: ' + w.both + '\nWhere: ' + t.ev.location + '\nSeats: ' + seatsOpenLine(cap, left) +
         '\n' + (left > 0 ? 'Save your seat' : 'Join the waitlist') + ' (takes ten seconds): ' + t.links.rsvp +
         (t.links.calendar ? '\nAdd it to your calendar: ' + t.links.calendar : '');
@@ -713,7 +718,7 @@ function roomEmail({ ev, person, kind, taken, agenda, links }) {
   const w = whenLine(ev);
   const name = String(person.name || 'there').trim();
   const first = name.split(/\s+/)[0];
-  const cap = +ev.capacity || 0;
+  const cap = capOf(ev);
   const again = kind === 'again';
   const roomLine = (cap ? 'Up to ' + cap + ' people.' : 'A small table.') +
     (cap && taken != null ? ' ' + Math.min(taken, cap) + ' of ' + cap + ' chairs spoken for so far.' : '');

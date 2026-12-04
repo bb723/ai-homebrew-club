@@ -238,6 +238,7 @@
     var copy = COPY[e.city] || GENERAL;
     var minutes = parseInt(e.minutes, 10) || 60;
     var cap = Math.max(0, parseInt(e.capacity, 10) || 0);
+    if (cap >= 500) cap = 0; /* an open table: chairs are not counted */
     var range = fmtRange(e.start_time, minutes);
     var rsvp = 'https://aihomebrewclub.com/rsvp.html?event=' + encodeURIComponent(e.id);
 

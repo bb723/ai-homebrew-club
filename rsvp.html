@@ -237,11 +237,12 @@
   /* the seat meter: one square per chair at the table */
   function seatMeter(d){
     var pill = $('seatPill');
-    var cap = Math.max(0, Math.min(d.capacity || 0, 40));
+    var open = (d.capacity || 0) >= 500; /* an open table: chairs are not counted */
+    var cap = open ? 0 : Math.max(0, Math.min(d.capacity || 0, 40));
     var taken = Math.max(0, Math.min(d.taken != null ? d.taken : (cap - d.left), cap));
     var sq = '';
     for (var i = 0; i < cap; i++) sq += '<span class="s' + (i < taken ? '' : ' open') + '"></span>';
-    var n = d.left <= 0 ? 'Room is full · waitlist open' : d.left + ' of ' + d.capacity + ' seats left';
+    var n = open ? 'Open table \u00b7 no cap on seats' : d.left <= 0 ? 'Room is full · waitlist open' : d.left + ' of ' + d.capacity + ' seats left';
     pill.innerHTML = (cap ? '<span class="row">' + sq + '</span>' : '') + '<span class="n">' + esc(n) + '</span>';
   }
   function paintSeats(d){
