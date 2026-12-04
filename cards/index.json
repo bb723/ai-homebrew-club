@@ -1,55 +1,61 @@
 {
   "apr13-bricks": {
-    "hash": "9f6b97ab9efe7121",
-    "rendered": "2026-11-14T15:35:12.889Z",
+    "hash": "f94aa26e86eb2f60",
+    "rendered": "2026-12-04T20:50:50.348Z",
     "title": "Waterville meetup no. 9",
     "when": "Thursday, April 1"
   },
   "dec17-maineco": {
-    "hash": "9fb47cce304daa91",
-    "rendered": "2026-11-14T15:35:29.873Z",
+    "hash": "283bdd1931afac66",
+    "rendered": "2026-12-04T20:51:11.115Z",
     "title": "Portland meetup no. 3",
     "when": "Thursday, December 17"
   },
   "feb18-maineco": {
-    "hash": "d677d4f16db2f01d",
-    "rendered": "2026-11-14T15:35:20.892Z",
+    "hash": "88092c214f07bfe7",
+    "rendered": "2026-12-04T20:50:56.648Z",
     "title": "Portland meetup no. 5",
     "when": "Thursday, February 18"
   },
   "feb9-bricks": {
-    "hash": "8f42557018208111",
-    "rendered": "2026-11-14T15:35:23.289Z",
+    "hash": "5647cde38ced1de1",
+    "rendered": "2026-12-04T20:50:58.349Z",
     "title": "Waterville meetup no. 7",
     "when": "Thursday, February 4"
   },
   "jan12-bricks": {
-    "hash": "10e8294aa5550b0c",
-    "rendered": "2026-11-14T15:35:28.089Z",
+    "hash": "103dabf919794924",
+    "rendered": "2026-12-04T20:51:08.743Z",
     "title": "Waterville meetup no. 6",
     "when": "Thursday, January 7"
   },
   "jan21-maineco": {
-    "hash": "0d25d0ab7b204bcc",
-    "rendered": "2026-11-14T15:35:25.689Z",
+    "hash": "3a0fcf7d3f12e839",
+    "rendered": "2026-12-04T20:51:05.730Z",
     "title": "Portland meetup no. 4",
     "when": "Thursday, January 21"
   },
+  "jan7-panorama": {
+    "hash": "4895efe485aa541a",
+    "rendered": "2026-12-04T20:51:07.030Z",
+    "title": "The first Miami meetup",
+    "when": "Thursday, January 7"
+  },
   "mar18-maineco": {
-    "hash": "ae526c178f742381",
-    "rendered": "2026-11-14T15:35:18.343Z",
+    "hash": "d79952d9a791a4cc",
+    "rendered": "2026-12-04T20:50:51.882Z",
     "title": "Portland meetup no. 6",
     "when": "Thursday, March 18"
   },
   "mar9-bricks": {
-    "hash": "23a0cbf892adbfc3",
-    "rendered": "2026-11-14T15:35:19.473Z",
+    "hash": "c354c1c5fb2dea44",
+    "rendered": "2026-12-04T20:50:54.264Z",
     "title": "Waterville meetup no. 8",
     "when": "Thursday, March 4"
   },
   "may6-bricks": {
-    "hash": "23384a605726a84e",
-    "rendered": "2026-11-14T15:35:10.492Z",
+    "hash": "cff4fcb7b8dcdb29",
+    "rendered": "2026-12-04T20:50:47.968Z",
     "title": "Waterville meetup no. 10",
     "when": "Thursday, May 6"
   }
