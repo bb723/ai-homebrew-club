@@ -120,6 +120,7 @@
     <a href="waterville.html">Waterville</a>
     <a href="portland.html">Portland</a>
     <a href="miami.html">Miami</a>
+    <a href="online.html">Online</a>
     <a href="signup.html">Join the club</a>
     <a href="recipes.html">The recipe box</a>
     <a href="lend.html">Lend a room</a>
@@ -191,8 +192,8 @@
 <footer class="slim"><span class="folio">Free, one hour, no vendors &middot; aihomebrewclub.com</span><span class="folio">Give to help others.</span><p class="credits" style="flex-basis:100%">Picture: <a href="https://commons.wikimedia.org/w/index.php?curid=184281937">“John F. Hill Grange Hall in Eliot, Maine”</a> by MConradWard, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via Wikimedia Commons.</p></footer>
 </div>
 
-<script src="assets/config.js?v=8"></script>
-<script src="assets/site.js?v=7"></script>
+<script src="assets/config.js?v=9"></script>
+<script src="assets/site.js?v=8"></script>
 <script>
 (function(){
   'use strict';
@@ -250,6 +251,7 @@
       var pt = CFG.CITY_POINTS[city];
       var t = towns[city];
       if (!pt){ missing.push(city); return; }
+      if (pt.virtual) return; /* the online table has no pin; it still gets its chapter row below */
       var live = t.upcoming > 0;
       var pin = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       pin.setAttribute('class', 'pin' + (live ? '' : ' quiet'));

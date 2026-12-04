@@ -17,6 +17,7 @@ window.AIHC_CONFIG = (function(){
     {id: 'waterville', title: 'Waterville', desc: 'Public meetup page: agendas, seats, QR.', group: 'The club'},
     {id: 'portland', title: 'Portland', desc: 'Public meetup page: agendas, seats, QR.', group: 'The club'},
     {id: 'miami', title: 'Miami', desc: 'Public meetup page: agendas, seats, QR.', group: 'The club'},
+    {id: 'online', title: 'Online', desc: 'The virtual table: agenda, seats, the Teams link.', group: 'The club'},
     {id: 'events', title: 'The circuit', desc: 'Every meetup, mapped and dated.', group: 'The club'},
     {id: 'home', title: 'The invite', desc: 'The public landing page.', group: 'The club'},
     {id: 'admin', title: 'Meetup controls', desc: 'Create meetups, edit agendas, the keyring.', group: 'The back office', admin: true},
@@ -30,19 +31,48 @@ window.AIHC_CONFIG = (function(){
   ];
 
   /* Root-level pages; everything else lives under deck/. 'feed' stays routable for old links. */
-  var ROOT_PAGES = {feed: 1, chat: 1, waterville: 1, portland: 1, miami: 1, recipes: 1, members: 1, events: 1, rsvp: 1, lend: 1};
+  var ROOT_PAGES = {feed: 1, chat: 1, waterville: 1, portland: 1, miami: 1, online: 1, recipes: 1, members: 1, events: 1, rsvp: 1, lend: 1};
 
   /* The circuit map: where each chapter sits on the hand-drawn Maine SVG
      (viewBox 0 0 400 520 in events.html). One line per town as chapters open;
      the server's CHAPTERS map (server/server.js) names the same towns for email.
      A town outside Maine names its state in `place` (the pages assume Maine otherwise) and sits
-     in a framed corner of the map: `inset` is the state's name on the frame, `box` the frame. */
+     in a framed corner of the map: `inset` is the state's name on the frame, `box` the frame.
+     A table with no town (the online one) is `virtual: true` with no x/y: the map draws no pin, the
+     cards say "The online table" instead of a chapter number, and `place` is its dateline.
+     `pic` is the town's picture (the same one its page carries), shown on the seat page and the card,
+     with the Commons title, author and licence for the credit line. */
   var CITY_POINTS = {
-    waterville: {x: 156, y: 334, label: 'Waterville', page: 'waterville.html'},
-    portland:   {x: 110, y: 427, label: 'Portland', page: 'portland.html'},
+    waterville: {x: 156, y: 334, label: 'Waterville', page: 'waterville.html',
+                 pic: {src: 'assets/post-office-waterville-maine-87288.jpg', w: 1920, h: 1220, pos: 'center 72%',
+                       alt: 'The Waterville post office on a linen postcard from the 1930s or 40s, with its columns, a flag and the elm out front',
+                       title: 'Post Office, Waterville, Maine (87288)', url: 'https://commons.wikimedia.org/wiki/File:Post_Office,_Waterville,_Maine_(87288).jpg',
+                       by: 'Tichnor Brothers, Publisher', license: 'public domain', licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/'}},
+    portland:   {x: 110, y: 427, label: 'Portland', page: 'portland.html',
+                 pic: {src: 'assets/union-station-portland-maine.jpg', w: 1920, h: 1225, pos: 'center 70%',
+                       alt: 'Union Station in Portland, Maine, with its clock tower, on a postcard from about 1946',
+                       title: 'Union Station, Portland, Maine', url: 'https://commons.wikimedia.org/wiki/File:Union_Station,_Portland,_Maine.jpg',
+                       by: 'Unknown author', license: 'public domain', licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/'}},
     miami:      {x: 278, y: 482, label: 'Miami', page: 'miami.html', place: 'Florida',
-                 inset: 'Florida', box: {x: 258, y: 442, w: 134, h: 72}}
+                 inset: 'Florida', box: {x: 258, y: 442, w: 134, h: 72},
+                 pic: {src: 'assets/miami-skyline-macarthur-causeway-79451.jpg', w: 1920, h: 1224, pos: 'center 74%',
+                       alt: 'The Miami skyline across Biscayne Bay from the MacArthur Causeway, palms in front, on a linen postcard from the 1930s',
+                       title: 'Tichnor Bros. 499 (79451) - Miami Skyline from MacArthur Causeway, Miami, Florida front',
+                       url: 'https://commons.wikimedia.org/wiki/File:Tichnor_Bros._499_(79451)_-_Miami_Skyline_from_MacArthur_Causeway,_Miami,_Florida_front.jpg',
+                       by: 'Tichnor Brothers', license: 'public domain', licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/'}},
+    online:     {label: 'Online', page: 'online.html', place: 'from anywhere', virtual: true,
+                 pic: {src: 'assets/apple-i-computer-smithsonian.jpg', w: 1920, h: 1166, pos: 'center 55%',
+                       alt: 'An original Apple I from 1976, its board in a wooden case with a keyboard, on display at the Smithsonian',
+                       title: 'Apple I Computer', url: 'https://commons.wikimedia.org/wiki/File:Apple_I_Computer.jpg',
+                       by: 'Ed Uthman', license: 'CC BY-SA 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/'}}
   };
+
+  /* the credit line under a town's picture, from its `pic` (Wikimedia Commons, with the licence) */
+  function picCredit(pic){
+    var e = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
+    return 'Picture: <a href="' + e(pic.url) + '">\u201c' + e(pic.title) + '\u201d</a> by ' + e(pic.by) +
+      ', <a href="' + e(pic.licenseUrl) + '">' + e(pic.license) + '</a>, via Wikimedia Commons.';
+  }
 
   function deckHref(id){
     var local = location.protocol === 'file:' || SITE_HOSTS.indexOf(location.hostname) !== -1;
@@ -215,6 +245,7 @@ window.AIHC_CONFIG = (function(){
     SITE_HOSTS: SITE_HOSTS,
     DECKS: DECKS,
     CITY_POINTS: CITY_POINTS,
+    picCredit: picCredit,
     LOGO: LOGO,
     deckHref: deckHref,
     buildDeckPane: buildDeckPane,

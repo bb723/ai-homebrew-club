@@ -78,6 +78,8 @@ const CHAPTERS = {
   waterville: { label: 'Waterville, Maine', page: 'https://aihomebrewclub.com/waterville.html' },
   portland: { label: 'Portland, Maine', page: 'https://aihomebrewclub.com/portland.html' },
   miami: { label: 'Miami, Florida', page: 'https://aihomebrewclub.com/miami.html' },
+  /* the online table: lowercase on purpose, so mail reads "the next online table" */
+  online: { label: 'online', page: 'https://aihomebrewclub.com/online.html' },
 };
 function chapterOf(city) {
   return CHAPTERS[String(city || '').toLowerCase()] || { label: 'Maine', page: 'https://aihomebrewclub.com/events.html' };
@@ -1525,6 +1527,12 @@ app.post('/rsvps', async (req, res) => {
       const seen = new Set();
       const sent = [], skipped = [];
       const gc = gcalUrl(ev, eventId);
+      /* the same note the roster gets, with the card, so a hand invite looks like every other invite */
+      const row = (await pool.query('SELECT * FROM aihc_events WHERE id = $1', [eventId])).rows[0];
+      const view = eventView(row);
+      const card = await cardFor(view);
+      const agenda = await pool.query('SELECT t, title, detail FROM aihc_agenda_items WHERE event = $1 ORDER BY pos', [eventId]);
+      const taken = await seatsTaken(eventId);
       for (const p of body.people.slice(0, 200)) {
         const email = String((p && p.email) || '').trim().toLowerCase().slice(0, 160);
         const name = String((p && p.name) || '').trim().slice(0, 80);
@@ -1532,22 +1540,9 @@ app.post('/rsvps', async (req, res) => {
         seen.add(email);
         if (onBook.has(email)) { skipped.push({ email, why: 'on the book' }); continue; }
         if (asked.has(email) && !force) { skipped.push({ email, why: 'already invited' }); continue; }
-        const link = 'https://aihomebrewclub.com/rsvp.html?event=' + encodeURIComponent(eventId) + '&ref=invite' +
-          (name ? '&name=' + encodeURIComponent(name) : '') + '&email=' + encodeURIComponent(email);
-        mailTo(
-          email,
-          'You are invited: ' + ev.title + ', ' + ev.when,
-          'Hey ' + (name || 'neighbor') + ',\n\n' +
-          'The next AI Homebrew Club meetup is on the calendar and there is a chair with your name on it.\n\n' +
-          ev.title + '\nWhen: ' + ev.when + (ev.start_time ? ', ' + fmtTime(ev.start_time) : '') +
-          '\nWhere: ' + ev.location +
-          '\nSeats: ' + ev.capacity + ' at the table, first come first served.' +
-          (note ? '\n\n' + note : '') +
-          '\n\nGrab your seat here (takes ten seconds):\n' + link +
-          (gc ? '\n\nOr just add it to your calendar first: ' + gc : '') +
-          '\n\nBring a laptop or your phone and one real task that is eating your week. Free, coffee on.' +
-          '\n\nSee you at the table,\nThe AI Homebrew Club\nhttps://aihomebrewclub.com'
-        );
+        const links = { rsvp: rsvpLink(eventId, 'invite', name, email), calendar: gc, friend: rsvpLink(eventId, 'friend') };
+        const m = Email.nextTableEmail({ ev: view, person: { name, email, sat: true }, taken, agenda: agenda.rows, links, card, note });
+        mailTo(email, m.subject, m.text, card ? [cardAttachment(card)] : undefined, m.html);
         await pool.query(
           'INSERT INTO aihc_invites (id, event, email, name, by, ts) VALUES ($1,$2,$3,$4,$5,$6)',
           ['iv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), eventId, email, name,

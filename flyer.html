@@ -168,8 +168,8 @@
 </div>
 
 <script src="assets/qrlib.js"></script>
-<script src="assets/config.js?v=8"></script>
-<script src="assets/site.js?v=7"></script>
+<script src="assets/config.js?v=9"></script>
+<script src="assets/site.js?v=8"></script>
 <script>
 (function(){
   'use strict';
@@ -196,6 +196,11 @@
       kicker: 'Two hours, and your project further along.',
       lede: 'A small table, once a month, for people building with AI. Bring the project you are working on and leave with it further along.',
       bring: 'A laptop and one real project.'
+    },
+    online: {
+      kicker: 'Two hours, and your project further along, from your own desk.',
+      lede: 'A small table on a video call, once a month, for people building with AI. Bring the project you are working on and leave with it further along.',
+      bring: 'A laptop, a headset and one real project.'
     }
   };
   var GENERAL = {
@@ -240,7 +245,9 @@
     $('barWhat').textContent = ' · ' + e.title + ', ' + e.when;
     $('barRsvp').href = 'rsvp.html?event=' + encodeURIComponent(e.id) + '&ref=flyer-link';
 
-    $('fChapter').innerHTML = pt
+    $('fChapter').innerHTML = pt && pt.virtual
+      ? '<b>The online table</b> &middot; ' + esc(pt.place || 'from anywhere')
+      : pt
       ? '<b>Chapter ' + String(towns.indexOf(e.city) + 1).padStart(2, '0') + '</b> &middot; ' + esc(pt.label) + ', ' + esc(pt.place || 'Maine')
       : '<b>The AI Homebrew Club</b> &middot; Maine';
     $('fKicker').textContent = copy.kicker;

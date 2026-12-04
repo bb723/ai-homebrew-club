@@ -356,9 +356,9 @@ function thanksEmail({ ev, person, last, taken, agenda, links, card }) {
   return { subject, text, html };
 }
 
-/* the roster hears that the next table is on the calendar.
-   { ev, person: {name, email, sat}, taken, agenda, links: {rsvp, calendar, friend, optout}, card } */
-function nextTableEmail({ ev, person, taken, agenda, links, card }) {
+/* the roster hears that the next table is on the calendar; the console's hand invite is the same note.
+   { ev, person: {name, email, sat}, taken, agenda, links: {rsvp, calendar, friend, optout}, card, note } */
+function nextTableEmail({ ev, person, taken, agenda, links, card, note }) {
   const place = ev.place || 'Maine';
   const town = townOf(place);
   const w = whenLine(ev);
@@ -392,6 +392,7 @@ function nextTableEmail({ ev, person, taken, agenda, links, card }) {
     headline,
     greeting: 'Hey ' + first + ',',
     lede,
+    article: note ? '<p style="margin:0;font-family:' + FONT_BODY + ';color:' + B.ink + ';font-size:17px;line-height:1.55">' + esc(note) + '</p>' : '',
     ticket: [
       { k: 'Meetup', html: '<b style="font-weight:700">' + esc(ev.title) + '</b>' },
       { k: 'When', html: esc(w.date) + '<br><b style="font-weight:700">' + esc(w.range) + '</b>' },
@@ -406,7 +407,7 @@ function nextTableEmail({ ev, person, taken, agenda, links, card }) {
   });
 
   const text =
-    'Hey ' + first + ',\n\n' + ev.when + (time ? ', ' + time : '') + '. ' + lede + '\n\n' +
+    'Hey ' + first + ',\n\n' + ev.when + (time ? ', ' + time : '') + '. ' + lede + (note ? '\n\n' + note : '') + '\n\n' +
     ev.title + '\n' +
     'When: ' + w.both + '\n' +
     'Where: ' + ev.location + '\n' +

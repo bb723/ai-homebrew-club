@@ -14,6 +14,10 @@
 <link rel="stylesheet" href="assets/site.css?v=5">
 <style>
   .jump{display:none}
+  /* the facts first: the date and the place, then the town's own picture, then the rest */
+  .topline{display:flex; flex-direction:column; gap:2px; margin:-10px 0 -4px}
+  .topline .d{font-family:var(--font-display); font-size:var(--step-lead); font-weight:900; letter-spacing:-.015em; line-height:1.15}
+  .topline .w{font-size:var(--step-body); color:var(--ink-2); line-height:1.45}
   .townpic{margin:0; height:34svh; min-height:220px; overflow:clip; background:var(--surface)}
   .townpic img{width:100%; height:100%; object-fit:cover; object-position:center 75%}
   [hidden]{display:none !important}
@@ -80,6 +84,7 @@
     <a href="waterville.html" data-city="waterville">Waterville</a>
     <a href="portland.html" data-city="portland">Portland</a>
     <a href="miami.html" data-city="miami">Miami</a>
+    <a href="online.html" data-city="online">Online</a>
     <a href="signup.html">Join the club</a>
     <a href="recipes.html">The recipe box</a>
     <a href="lend.html">Lend a room</a>
@@ -91,10 +96,11 @@
 <main class="wrap pg">
   <div class="lead">
     <h1 class="display-xl">Save your seat.</h1>
+    <div class="topline"><span class="d" id="topDate">The next meetup</span><span class="w" id="topWhere">Checking the calendar&hellip;</span></div>
+    <figure class="townpic"><img id="townPic" src="assets/post-office-waterville-maine-87288.jpg" width="1920" height="1220" decoding="async" fetchpriority="high" alt="The Waterville post office on a linen postcard from the 1930s or 40s, with its columns, a flag and the elm out front"></figure>
     <p class="sayline"><span id="evTown">Waterville</span>: <span id="evTitle">The AI Homebrew Club, free, and it always will be</span></p>
     <p class="lede">First come, first served, and a waitlist that actually works. We&rsquo;ll email the welcome note and text you the morning of.</p>
     <a class="btn btn-yellow btn-lg jump" href="#rsvpForm">Save my seat</a>
-    <figure class="townpic"><img src="assets/main-street-waterville-maine-87291.jpg" width="1920" height="1228" loading="lazy" decoding="async" alt="Main Street, Waterville, on a linen postcard from the 1930s or 40s, with the Woolworth sign and a row of parked cars"></figure>
     <div class="card evc">
       <div class="top">
         <span class="when" id="evDate">The next meetup</span>
@@ -178,11 +184,11 @@
   </div>
 </div>
 
-<footer class="slim"><span class="folio" id="footStamp">Free, one hour, no vendors &middot; aihomebrewclub.com</span><span class="folio">Got a room to lend? <a href="lend.html?ref=rsvp">Lend it to the club</a></span><p class="credits" style="flex-basis:100%">Picture: <a href="https://commons.wikimedia.org/wiki/File:Main_Street,_Waterville,_Maine_(87291).jpg">“Main Street, Waterville, Maine (87291)”</a> by Tichnor Brothers, Publisher, <a href="https://creativecommons.org/publicdomain/mark/1.0/">public domain</a>, via Wikimedia Commons.</p></footer>
+<footer class="slim"><span class="folio" id="footStamp">Free, one hour, no vendors &middot; aihomebrewclub.com</span><span class="folio">Got a room to lend? <a href="lend.html?ref=rsvp">Lend it to the club</a></span><p class="credits" id="picCredit" style="flex-basis:100%">Picture: <a href="https://commons.wikimedia.org/wiki/File:Post_Office,_Waterville,_Maine_(87288).jpg">“Post Office, Waterville, Maine (87288)”</a> by Tichnor Brothers, Publisher, <a href="https://creativecommons.org/publicdomain/mark/1.0/">public domain</a>, via Wikimedia Commons.</p></footer>
 </div>
 
-<script src="assets/config.js?v=8"></script>
-<script src="assets/site.js?v=7"></script>
+<script src="assets/config.js?v=9"></script>
+<script src="assets/site.js?v=8"></script>
 <script>
 (function(){
   'use strict';
@@ -206,6 +212,12 @@
     var pt = window.AIHC_CONFIG.CITY_POINTS[city];
     chapter = pt ? {page: pt.page, label: pt.label} : {page: 'events.html', label: cap(String(city || 'chapter'))};
     $('evTown').textContent = chapter.label;
+    /* the town's own picture, and its credit in the footer */
+    var pic = pt && pt.pic, im = $('townPic');
+    if (pic && im && im.getAttribute('src') !== pic.src){
+      im.src = pic.src; im.width = pic.w; im.height = pic.h; im.alt = pic.alt || ''; im.style.objectPosition = pic.pos || '';
+      if ($('picCredit')) $('picCredit').innerHTML = window.AIHC_CONFIG.picCredit(pic);
+    }
     document.querySelectorAll('.masthead nav a[data-city]').forEach(function(a){
       a.classList.toggle('here', a.getAttribute('data-city') === city);
     });
@@ -249,10 +261,14 @@
     if (d.when){
       var t = fmtTime(d.start_time);
       $('evDate').textContent = d.when;
+      $('topDate').textContent = d.when + (t ? ', ' + t : '');
       $('evWhen').textContent = d.when + (t ? ', ' + t : '. Time announced soon') + '. ' + cap(lengthPhrase(d.minutes)) + '.';
       document.querySelectorAll('.evWhenInline').forEach(function(el){ el.textContent = d.when; });
     }
-    if (d.location) $('evWhere').textContent = d.location.charAt(0).toUpperCase() + d.location.slice(1) + '.';
+    if (d.location){
+      $('evWhere').textContent = cap(d.location) + '.';
+      $('topWhere').textContent = cap(d.location) + '.';
+    }
     if (d.city) paintChapter(d.city);
     if (d.minutes) $('footStamp').textContent = 'Free, ' + lengthPhrase(d.minutes) + ', no vendors · aihomebrewclub.com';
     $('fullLend').hidden = !full;
