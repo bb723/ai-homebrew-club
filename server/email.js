@@ -85,6 +85,10 @@ function mapsUrl(location) {
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(location || '');
 }
 /* 'Portland, Maine' -> 'Portland' */
+/* the place as the signoff and footer print it: the online table has no state to name */
+function placeLine(place) {
+  return place === 'online' ? 'Online, from anywhere' : (place || 'Maine');
+}
 function townOf(place) {
   return String(place || 'Maine').split(',')[0].trim() || 'Maine';
 }
@@ -159,7 +163,7 @@ function renderEmail(spec) {
       '</td></tr>').join('') +
       '<tr><td style="padding:16px 0 24px">' + notes + '<div style="height:8px;line-height:8px;font-size:1px">&nbsp;</div>' + signoff + '</td></tr>' +
       '<tr><td style="padding:12px 0 0;border-top:1.5px solid ' + B.ink + ';' + mono + 'line-height:1.7">' +
-        '<a href="' + SITE + '" style="color:' + B.ink3 + ';text-decoration:none">aihomebrewclub.com</a> &middot; ' + esc(spec.place || 'Maine') + ' &middot; Free, and it always will be' +
+        '<a href="' + SITE + '" style="color:' + B.ink3 + ';text-decoration:none">aihomebrewclub.com</a> &middot; ' + esc(placeLine(spec.place)) + ' &middot; Free, and it always will be' +
       '</td></tr>' +
     '</table>' +
     '</td></tr></table></body></html>';
@@ -173,6 +177,8 @@ function whenLine(ev) {
   return { date, range, both: date + (range ? ', ' + range : ''), minutes };
 }
 function whereRow(ev) {
+  /* the online table has no door: the where row names the call, with no Directions link */
+  if (ev.city === 'online') return { k: 'Where', html: esc(ev.location), maps: '' };
   const maps = mapsUrl(ev.location);
   return { k: 'Where', html: esc(ev.location) + '<br><a href="' + esc(maps) + '" style="color:' + B.accentDeep + ';font-weight:600">Directions</a>', maps };
 }
@@ -182,7 +188,7 @@ function agendaText(agenda, minutes) {
     : '';
 }
 function signoffText(place) {
-  return '\n\nSee you at the table.\nThe AI Homebrew Club\n' + place + '\n' + SITE + '\n';
+  return '\n\nSee you at the table.\nThe AI Homebrew Club\n' + placeLine(place) + '\n' + SITE + '\n';
 }
 
 /* the two automatic reminders: 12 hours out and 1 hour out.
@@ -217,7 +223,7 @@ function reminderEmail({ kind, ev, rsvp, agenda, taken, links, now }) {
   const where = whereRow(ev);
   const buttons = [];
   if (links.calendar) buttons.push({ label: 'Add to calendar', href: links.calendar, primary: true });
-  buttons.push({ label: 'Directions', href: where.maps, primary: !links.calendar });
+  if (where.maps) buttons.push({ label: 'Directions', href: where.maps, primary: !links.calendar });
   const notes = [];
   if (!is1h && links.share) notes.push({ text: 'Know a neighbor who should be at this table? Send them your link:', label: 'your invite link', href: links.share });
   if (links.cancel) notes.push({ text: 'Cannot make it after all? Free your chair for a neighbor:', label: 'cancel my seat', href: links.cancel });
@@ -240,7 +246,7 @@ function reminderEmail({ kind, ev, rsvp, agenda, taken, links, now }) {
     agendaLabel: (w.minutes === 60 ? 'The hour' : 'The session') + ' · ' + w.range,
     agenda: agenda || [],
     buttons, notes,
-    signoff: ['See you at the table.', 'The AI Homebrew Club', place],
+    signoff: ['See you at the table.', 'The AI Homebrew Club', placeLine(place)],
   });
 
   const text =
@@ -253,7 +259,7 @@ function reminderEmail({ kind, ev, rsvp, agenda, taken, links, now }) {
     'Cost: free. No tickets, no vendors.\n' +
     agendaText(agenda, w.minutes) +
     (links.calendar ? '\nAdd it to your calendar: ' + links.calendar : '') +
-    '\nDirections: ' + where.maps + '\n' +
+    (where.maps ? '\nDirections: ' + where.maps + '\n' : '') +
     notes.map(n => '\n' + n.text + ' ' + n.href).join('') +
     signoffText(place);
 
@@ -336,7 +342,7 @@ function thanksEmail({ ev, person, last, taken, agenda, links, card }) {
     agendaLabel: (w.minutes === 60 ? 'The hour' : 'The session') + ' · ' + w.range,
     agenda: agenda || [],
     buttons, card: cardBlock(card, ev), notes,
-    signoff: ['See you at the table.', 'The AI Homebrew Club', place],
+    signoff: ['See you at the table.', 'The AI Homebrew Club', placeLine(place)],
   });
 
   const text =
@@ -349,7 +355,7 @@ function thanksEmail({ ev, person, last, taken, agenda, links, card }) {
     agendaText(agenda, w.minutes) +
     '\n' + (open ? 'Save your seat' : 'Join the waitlist') + ' (takes ten seconds): ' + links.rsvp + '\n' +
     (links.calendar ? 'Add it to your calendar: ' + links.calendar + '\n' : '') +
-    'Directions: ' + where.maps + '\n' +
+    (where.maps ? 'Directions: ' + where.maps + '\n' : '') +
     notesText(notes) +
     signoffText(place);
 
@@ -403,7 +409,7 @@ function nextTableEmail({ ev, person, taken, agenda, links, card, note }) {
     agendaLabel: (w.minutes === 60 ? 'The hour' : 'The session') + ' · ' + w.range,
     agenda: agenda || [],
     buttons, card: cardBlock(card, ev), notes,
-    signoff: ['See you at the table.', 'The AI Homebrew Club', place],
+    signoff: ['See you at the table.', 'The AI Homebrew Club', placeLine(place)],
   });
 
   const text =
@@ -416,7 +422,7 @@ function nextTableEmail({ ev, person, taken, agenda, links, card, note }) {
     agendaText(agenda, w.minutes) +
     '\n' + (left > 0 ? 'Save your seat' : 'Join the waitlist') + ' (takes ten seconds): ' + links.rsvp + '\n' +
     (links.calendar ? 'Add it to your calendar: ' + links.calendar + '\n' : '') +
-    'Directions: ' + where.maps + '\n' +
+    (where.maps ? 'Directions: ' + where.maps + '\n' : '') +
     notesText(notes) +
     signoffText(place);
 
@@ -460,7 +466,7 @@ function weekBeforeEmail({ ev, person, kind, taken, agenda, links, card }) {
   const buttons = [];
   if (seated || waiting) {
     if (links.calendar) buttons.push({ label: 'Add to calendar', href: links.calendar, primary: true });
-    buttons.push({ label: 'Directions', href: where.maps, primary: !links.calendar });
+    if (where.maps) buttons.push({ label: 'Directions', href: where.maps, primary: !links.calendar });
   } else {
     buttons.push({ label: left > 0 ? 'Save my seat' : 'Join the waitlist', href: links.rsvp, primary: true });
     if (links.calendar) buttons.push({ label: 'Add to calendar', href: links.calendar });
@@ -495,7 +501,7 @@ function weekBeforeEmail({ ev, person, kind, taken, agenda, links, card }) {
     agendaLabel: (w.minutes === 60 ? 'The hour' : 'The session') + ' · ' + w.range,
     agenda: agenda || [],
     buttons, card: cardBlock(card, ev), notes,
-    signoff: ['See you at the table.', 'The AI Homebrew Club', place],
+    signoff: ['See you at the table.', 'The AI Homebrew Club', placeLine(place)],
   });
 
   const text =
@@ -508,7 +514,7 @@ function weekBeforeEmail({ ev, person, kind, taken, agenda, links, card }) {
     agendaText(agenda, w.minutes) +
     (kind === 'open' ? '\n' + (left > 0 ? 'Save your seat' : 'Join the waitlist') + ' (takes ten seconds): ' + links.rsvp + '\n' : '\n') +
     (links.calendar ? 'Add it to your calendar: ' + links.calendar + '\n' : '') +
-    'Directions: ' + where.maps + '\n' +
+    (where.maps ? 'Directions: ' + where.maps + '\n' : '') +
     notesText(notes) +
     signoffText(place);
 
@@ -563,7 +569,7 @@ function roomSeriesEmail({ person, place, tables, links }) {
     lede,
     ticket,
     buttons, notes,
-    signoff: ['Thank you.', 'The AI Homebrew Club', place],
+    signoff: ['Thank you.', 'The AI Homebrew Club', placeLine(place)],
   });
 
   const text =
@@ -624,7 +630,7 @@ function cardsEmail({ items, place }) {
     lede,
     ticket,
     cards, notes,
-    signoff: ['The AI Homebrew Club', place],
+    signoff: ['The AI Homebrew Club', placeLine(place)],
   });
   const text =
     headline + ' ' + lede + '\n\n' +
@@ -677,7 +683,7 @@ function signupEmail({ person, towns, links }) {
     greeting: 'Hey ' + first + ',',
     lede,
     ticket, buttons, cards, notes,
-    signoff: ['See you at the table.', 'The AI Homebrew Club', place],
+    signoff: ['See you at the table.', 'The AI Homebrew Club', placeLine(place)],
   });
 
   const text =
@@ -747,7 +753,7 @@ function roomEmail({ ev, person, kind, taken, agenda, links }) {
     agendaLabel: (w.minutes === 60 ? 'The hour' : 'The session') + ' · ' + w.range,
     agenda: agenda || [],
     buttons, notes,
-    signoff: ['Thank you.', 'The AI Homebrew Club', place],
+    signoff: ['Thank you.', 'The AI Homebrew Club', placeLine(place)],
   });
 
   const text =
@@ -760,7 +766,7 @@ function roomEmail({ ev, person, kind, taken, agenda, links }) {
     '\nYes, the room is booked: ' + links.confirm + '\n' +
     'Something is off: ' + links.problem + '\n' +
     (links.calendar ? 'The table on your calendar: ' + links.calendar + '\n' : '') +
-    'Directions: ' + where.maps + '\n' +
+    (where.maps ? 'Directions: ' + where.maps + '\n' : '') +
     '\nReplying to this note reaches the club as well.' +
     '\n\nThank you.\nThe AI Homebrew Club\n' + place + '\n' + SITE + '\n';
 
