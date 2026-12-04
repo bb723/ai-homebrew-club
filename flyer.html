@@ -168,8 +168,8 @@
 </div>
 
 <script src="assets/qrlib.js"></script>
-<script src="assets/config.js?v=7"></script>
-<script src="assets/site.js?v=5"></script>
+<script src="assets/config.js?v=8"></script>
+<script src="assets/site.js?v=7"></script>
 <script>
 (function(){
   'use strict';
@@ -188,6 +188,11 @@
       bring: 'A laptop or phone, and one real task.'
     },
     portland: {
+      kicker: 'Two hours, and your project further along.',
+      lede: 'A small table, once a month, for people building with AI. Bring the project you are working on and leave with it further along.',
+      bring: 'A laptop and one real project.'
+    },
+    miami: {
       kicker: 'Two hours, and your project further along.',
       lede: 'A small table, once a month, for people building with AI. Bring the project you are working on and leave with it further along.',
       bring: 'A laptop and one real project.'
@@ -236,7 +241,7 @@
     $('barRsvp').href = 'rsvp.html?event=' + encodeURIComponent(e.id) + '&ref=flyer-link';
 
     $('fChapter').innerHTML = pt
-      ? '<b>Chapter ' + String(towns.indexOf(e.city) + 1).padStart(2, '0') + '</b> &middot; ' + esc(pt.label) + ', Maine'
+      ? '<b>Chapter ' + String(towns.indexOf(e.city) + 1).padStart(2, '0') + '</b> &middot; ' + esc(pt.label) + ', ' + esc(pt.place || 'Maine')
       : '<b>The AI Homebrew Club</b> &middot; Maine';
     $('fKicker').textContent = copy.kicker;
     $('fLede').textContent = copy.lede + ' Free, and it always will be.';

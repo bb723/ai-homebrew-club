@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Miami &middot; The AI Homebrew Club</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="description" content="The AI Homebrew Club in Miami, Florida: a small table, once a month, for people building with AI. Fourteen seats, two hours, project-based. Free, no vendors.">
+<meta property="og:title" content="The AI Homebrew Club in Miami">
+<meta property="og:description" content="A small table, once a month, for people building with AI. Fourteen seats, two hours, project-based. Free, no vendors.">
+<meta property="og:image" content="https://aihomebrewclub.com/share-card.png">
+<meta property="og:url" content="https://aihomebrewclub.com/miami.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/site.css?v=5">
+<style>
+  /* Chapter 03 - Miami: the next meetup as one raised card, the QR beside it,
+     how this table runs, and the record below. */
+  .page-head .rt{align-items:flex-end; text-align:right; flex:none}
+  @media (max-width:900px){ .page-head .rt{align-items:flex-start; text-align:left} }
+  .past{margin-top:96px}
+  section[aria-labelledby="howH"]{margin-top:96px}
+  .later{margin-bottom:0}
+  main.wrap{padding-bottom:64px}
+  .sec{margin:0 0 16px}
+  .page-head{padding-bottom:24px}
+
+  /* ---- the next meetup ---- */
+  .next{display:grid; grid-template-columns:1fr 340px; overflow:hidden; margin-bottom:28px}
+  .next .l{padding:26px 30px 28px; display:flex; flex-direction:column; gap:14px; min-width:0}
+  .next .top{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap}
+  .next .when{font-family:var(--font-display); font-size:clamp(1.5rem,2.4vw,1.9rem); font-weight:900; letter-spacing:-.02em; line-height:1.1}
+  .next .meta{display:flex; align-items:baseline; gap:14px; font-size:var(--step-small); color:var(--ink-2); flex-wrap:wrap}
+  .next .meta b{color:var(--ink)}
+  .next .cta{display:flex; gap:10px; margin-top:6px; flex-wrap:wrap}
+  .next .r{border-left:0; background:var(--paper-2); padding:26px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center}
+  .qr{width:200px; height:200px; background:#FBF9F4; padding:12px; display:flex; align-items:center; justify-content:center; line-height:0}
+  .qr svg{width:100%; height:100%; display:block}
+  .qr .none{font-family:var(--font-body); font-size:var(--step-small); color:var(--ink-3); line-height:1.5}
+  .agenda-empty{color:var(--ink-3); font-size:var(--step-small)}
+  .empty{color:var(--ink-3); font-size:var(--step-small)}
+
+  /* ---- the rest of the series: one row per date ---- */
+  .later{margin-bottom:28px}
+  .later .p{display:grid; grid-template-columns:150px 1fr auto; gap:20px; padding:14px 20px; align-items:center; border-top:0}
+  .later .p:first-child{border-top:0}
+  .later .p .w{font-family:var(--font-display); font-weight:700; font-size:var(--step-body)}
+  .later .p .t{font-size:var(--step-small); color:var(--ink-2); display:flex; flex-direction:column; gap:2px}
+  .later .p .t b{color:var(--ink)}
+  .empty a{font-weight:600}
+
+  /* ---- this table: cadence, seats, the work ---- */
+  .facts{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:16px}
+  .fact{padding:20px 22px 22px; display:flex; flex-direction:column; gap:8px}
+  .fact .n{font-family:var(--font-display); font-size:clamp(1.35rem,2.1vw,1.7rem); font-weight:700; letter-spacing:-.02em; line-height:1.1; text-wrap:balance}
+  .fact .d{font-size:var(--step-small); color:var(--ink-2); line-height:1.5}
+
+  /* ---- the session: the run of a typical two hours, and the rooms between ---- */
+  .flow{display:grid; grid-template-columns:1fr 340px; overflow:hidden; margin-bottom:28px}
+  .flow .l{padding:24px 30px 26px; min-width:0; display:flex; flex-direction:column; gap:10px}
+  .flow .l .callsheet .row{grid-template-columns:56px 1fr}
+  .flow .r{border-left:0; background:var(--paper-2); padding:24px 26px; display:flex; flex-direction:column; gap:12px}
+  .flow .rooms{display:grid; grid-template-columns:auto 1fr; gap:8px 10px; align-items:baseline}
+  .flow .rooms .tag{font-weight:600}
+
+  /* ---- the record ---- */
+  .past .p{display:grid; grid-template-columns:150px 1fr auto; gap:20px; padding:16px 20px; align-items:baseline; border-top:0}
+  .past .p:first-child{border-top:0}
+  .past .p .w{font-family:var(--font-display); font-weight:700; font-size:var(--step-body)}
+  .past .p .t{font-size:var(--step-small); color:var(--ink-2)}
+  .past .p .t b{color:var(--ink)}
+  .past details{grid-column:1 / -1; text-align:left}
+  .past details summary{display:block; text-align:right}
+  .past details[open]{grid-column:1 / -1; text-align:left}
+  .past details summary{font-size:var(--step-small); font-weight:600; color:var(--ink); cursor:pointer; list-style:none; text-decoration:underline; text-underline-offset:3px; text-decoration-color:color-mix(in srgb, var(--accent) 45%, transparent)}
+  .past details summary::-webkit-details-marker{display:none}
+  .past details summary:hover{color:var(--ink-2)}
+  .past details .callsheet{margin-top:8px}
+
+  @media (max-width:900px){
+    .next,.flow{grid-template-columns:1fr}
+    .next .r,.flow .r{border-left:0; border-top:0}
+    .facts{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .next .l,.flow .l{padding:20px 18px 22px}
+    .past .p{grid-template-columns:1fr; gap:6px}
+    .later .p{grid-template-columns:1fr; gap:8px}
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+<header class="masthead">
+  <a class="brand" href="index.html"><span class="logo" data-size="32" aria-hidden="true"></span><span>The AI Homebrew Club</span></a>
+  <span class="est">Maine &middot; est. 2026, after 1975</span>
+  <nav>
+    <a href="events.html">The circuit</a>
+    <a href="waterville.html">Waterville</a>
+    <a href="portland.html">Portland</a>
+    <a class="here" href="miami.html">Miami</a>
+    <a href="signup.html">Join the club</a>
+    <a href="recipes.html">The recipe box</a>
+    <a href="lend.html">Lend a room</a>
+    <a class="members" href="members.html">Members&rsquo; room</a>
+  </nav>
+  <button class="menu" type="button" aria-label="Menu">Menu</button>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div class="fx col gap12">
+      <h1 class="display-xl">Miami.</h1>
+      <p class="lede">A small table, once a month, for people building with AI. Bring the project you are working on and leave with it further along. Free, and it always will be.</p>
+    </div>
+    <div class="fx col gap12 rt"><p class="folio">Once a month, fourteen chairs, free.</p><a class="btn btn-yellow btn-lg" href="rsvp.html?ref=town">Save a seat</a></div>
+  </div>
+
+  <section id="nextSec" aria-labelledby="nextH">
+  <h2 class="display-l sec" id="nextH">The next meetup</h2>
+  <div id="nextWrap"><p class="empty">Checking the calendar&hellip;</p></div>
+  </section>
+
+  <section aria-labelledby="howH">
+  <h2 class="display-l sec" id="howH">How the Miami table runs</h2>
+  <div class="facts">
+    <div class="card fact"><span class="folio">Cadence</span><span class="n">Once a month. Two hours.</span><span class="d">Late afternoon, after the workday winds down, in the common area at Panorama Tower on Brickell Bay Drive. The date and the hour land on this page first.</span></div>
+    <div class="card fact"><span class="folio">Seats</span><span class="n">Fourteen chairs.</span><span class="d">Small on purpose, so everyone gets airtime and a hand. If the table fills, the waitlist works, and a second table can open.</span></div>
+    <div class="card fact"><span class="folio">The work</span><span class="n">Projects, not lectures.</span><span class="d">Bring something real you are building, or want to. We work it together, show the stack live, and write down what worked.</span></div>
+  </div>
+
+  <div class="card flow">
+    <div class="l">
+      <h3 class="display-s">The session, two hours</h3>
+      <div class="callsheet">
+        <div class="row"><span class="t">0:00</span><span><span class="ti">Round the table.</span> <span class="d">Who you are, what you are building, where you are stuck.</span></span></div>
+        <div class="row"><span class="t">0:20</span><span><span class="ti">The stack, live.</span> <span class="d">One of us walks through a real setup end to end, warts and all. Ask anything.</span></span></div>
+        <div class="row"><span class="t">1:00</span><span><span class="ti">Build together.</span> <span class="d">Pair up on the projects in the room. Try it, break it, write down what happened.</span></span></div>
+        <div class="row"><span class="t">1:45</span><span><span class="ti">The close.</span> <span class="d">Everyone answers one question: what will you actually try before next month?</span></span></div>
+      </div>
+      <p class="small">The first few sessions will be a little choppy while the table finds its shape. That is the point. The tools are new enough that we learn them together, peer to peer.</p>
+    </div>
+    <div class="r">
+      <h3 class="display-s">Between meetups</h3>
+      <p class="body">The table keeps talking in the clubhouse, the club&rsquo;s own chat. Two rooms belong to Miami:</p>
+      <div class="rooms">
+        <span class="tag tag-teal">#miami</span><span class="small">Dates, run sheets, and who is bringing what.</span>
+        <span class="tag tag-teal">#miami-projects</span><span class="small">The build logs: what you tried, what broke, what worked.</span>
+      </div>
+      <p class="small">Come once and you are a member. Your key to the clubhouse is handed out at the table.</p>
+      <a class="btn btn-secondary btn-sm" href="members.html" style="align-self:flex-start">The members&rsquo; room</a>
+    </div>
+  </div>
+  </section>
+
+  <section class="past" aria-labelledby="pastH">
+    <h2 class="display-l sec" id="pastH" hidden>The record: every meetup held here</h2>
+    <div id="pastWrap"></div>
+  </section>
+</main>
+
+<footer class="slim"><span class="folio">Free, once a month, no vendors</span><span class="folio"><a href="recipes.html">The recipes</a> &middot; <a href="lend.html?ref=town">Lend a room</a> &middot; <a href="events.html">The circuit</a></span></footer>
+</div>
+
+<script src="assets/qrlib.js"></script>
+<script src="assets/config.js?v=8"></script>
+<script src="assets/site.js?v=7"></script>
+<script>
+(function(){
+  'use strict';
+  var BASE = window.AIHC_CONFIG.API_BASE;
+  var esc = window.AIHC_UI.esc;
+  var fmtTime = window.AIHC_UI.fmtTime;
+  var CITY = 'miami';
+
+  function qrSvg(url){
+    try{
+      var qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      return qr.createSvgTag({cellSize: 4, margin: 0, scalable: true})
+        .replace(/#000000|black/gi, '#191919')
+        .replace(/#ffffff|white/gi, '#FBF9F4');
+    } catch(e){ return ''; }
+  }
+
+  /* "9:00" -> minutes past midnight, or null */
+  function mins(t){
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
+    return m ? (+m[1]) * 60 + (+m[2]) : null;
+  }
+  function agendaLabel(items){
+    var a = mins(items[0].t), b = mins(items[items.length - 1].t);
+    var n = (a != null && b != null && b > a) ? b - a : 0;
+    return 'The agenda' + (n ? ' · ' + n + ' minutes' : '');
+  }
+  function agendaHtml(items){
+    if (!items || !items.length) return '<p class="agenda-empty">Agenda coming soon. It always fits in the session.</p>';
+    return '<span class="folio">' + agendaLabel(items) + '</span><div class="callsheet">' + items.map(function(a){
+      return '<div class="row"><span class="t">' + esc(a.t) + '</span><span><span class="ti">' + esc(a.title) + '</span>' +
+        (a.detail ? ' <span class="d">' + esc(a.detail) + '</span>' : '') + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  /* the seat meter: one square per chair, filled as they go; extra squares for the waitlist */
+  function seatMeter(e){
+    var cap = Math.max(0, +e.capacity || 0);
+    var left = Math.max(0, +e.left || 0);
+    var taken = e.taken != null ? +e.taken : cap - left;
+    var filled = Math.min(cap, Math.max(0, taken));
+    var wait = Math.min(8, Math.max(0, taken - cap));
+    var sq = '';
+    for (var i = 0; i < filled; i++) sq += '<span class="s"></span>';
+    for (var j = filled; j < cap; j++) sq += '<span class="s open"></span>';
+    for (var k = 0; k < wait; k++) sq += '<span class="s wait"></span>';
+    var n = left > 0 ? left + ' of ' + cap + ' left' : 'Full · waitlist open';
+    return '<span class="seats' + (left > 0 ? '' : ' full') + '"><span class="row">' + sq + '</span><span class="n">' + n + '</span></span>';
+  }
+
+  /* the rest of the series: one row per date, so the page stays one page */
+  function later(list){
+    return '<h2 class="display-l sec">Coming up</h2>' +
+      '<div class="card later">' + list.map(function(e){
+        var t = e.start_time ? ' · ' + fmtTime(e.start_time) : '';
+        var left = e.left > 0 ? e.left + ' of ' + e.capacity + ' left' : 'Full · waitlist open';
+        return '<div class="p">' +
+          '<span class="w">' + esc(e.when) + '</span>' +
+          '<span class="t"><span><b>' + esc(e.title) + '</b>' + esc(t) + '</span><span class="small">' + esc(e.location) + '</span></span>' +
+          '<span class="fx ac gap12 fwrap"><span class="mono-s ink3">' + esc(left) + '</span>' +
+            '<a class="btn btn-secondary btn-sm" href="rsvp.html?event=' + encodeURIComponent(e.id) + '&ref=town">' +
+              (e.left > 0 ? 'Save my seat' : 'Join the waitlist') + '</a></span>' +
+        '</div>';
+      }).join('') + '</div>';
+  }
+
+  function render(events){
+    var up = events.filter(function(e){ return e.status === 'upcoming'; })
+      .sort(function(a, b){ return a.sort_date < b.sort_date ? -1 : 1; });
+    var past = events.filter(function(e){ return e.status === 'past'; });
+    var nw = document.getElementById('nextWrap');
+    if (!up.length){
+      nw.innerHTML = '<p class="empty">The first Miami date is being set. It lands here first, and in the clubhouse. ' +
+        'Want a heads-up? <a href="members.html">The members&rsquo; room</a> has the door.</p>';
+    } else {
+      nw.innerHTML = [up[0]].map(function(e){
+        var rsvpUrl = 'https://aihomebrewclub.com/rsvp.html?event=' + encodeURIComponent(e.id) + '&ref=qr';
+        var timeBit = e.start_time ? ' · ' + fmtTime(e.start_time) : '';
+        var qr = qrSvg(rsvpUrl);
+        return '<div class="card-raised next">' +
+          '<div class="l">' +
+            '<div class="top">' +
+              '<div class="fx col gap6">' +
+                '<span class="when">' + esc(e.when) + timeBit + '</span>' +
+                '<span class="meta"><b>' + esc(e.title) + '</b><span>' + esc(e.location) + '</span></span>' +
+              '</div>' +
+              seatMeter(e) +
+            '</div>' +
+            '<div class="hr"></div>' +
+            agendaHtml(e.agenda) +
+            '<div class="cta">' +
+              '<a class="btn btn-primary btn-lg" href="rsvp.html?event=' + encodeURIComponent(e.id) + '&ref=town">' +
+                (e.left > 0 ? 'Save my seat' : 'Join the waitlist') + '</a>' +
+              (e.gcal ? '<a class="btn btn-secondary btn-lg" target="_blank" rel="noopener" href="' + esc(e.gcal) + '">Add to calendar</a>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="r">' +
+            '<span class="folio">RSVP · this meetup only</span>' +
+            '<div class="qr">' + (qr || '<span class="none">' + esc(rsvpUrl.replace(/^https?:\/\//, '')) + '</span>') + '</div>' +
+            '<span class="mono-s ink3">aihomebrewclub.com/rsvp</span>' +
+            '<span class="small">Scan to RSVP, or screenshot this and text a neighbor.</span>' +
+          '</div>' +
+        '</div>';
+      }).join('') + (up.length > 1 ? later(up.slice(1)) : '');
+    }
+    if (past.length){
+      document.getElementById('pastH').hidden = false;
+      document.getElementById('pastWrap').innerHTML = '<div class="card">' + past.map(function(e){
+        return '<div class="p">' +
+          '<span class="w">' + esc(e.when) + '</span>' +
+          '<span class="t"><b>' + esc(e.title) + '</b> &middot; ' + esc(e.location) + '</span>' +
+          (e.agenda && e.agenda.length
+            ? '<details><summary>What we worked on &#9662;</summary>' + agendaHtml(e.agenda) + '</details>'
+            : '<span></span>') +
+        '</div>';
+      }).join('') + '</div>';
+    }
+  }
+
+  fetch(BASE + '/events?city=' + CITY)
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if (d && d.events) render(d.events); })
+    .catch(function(){
+      document.getElementById('nextWrap').innerHTML =
+        '<p class="empty">Could not reach the calendar. RSVP still works at <a href="rsvp.html">the RSVP page</a>.</p>';
+    });
+})();
+</script>
+</body>
+</html>

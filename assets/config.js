@@ -16,6 +16,7 @@ window.AIHC_CONFIG = (function(){
     {id: 'recipes', title: 'The recipe box', desc: 'Public prompt library, one steal at a time.', group: 'The club'},
     {id: 'waterville', title: 'Waterville', desc: 'Public meetup page: agendas, seats, QR.', group: 'The club'},
     {id: 'portland', title: 'Portland', desc: 'Public meetup page: agendas, seats, QR.', group: 'The club'},
+    {id: 'miami', title: 'Miami', desc: 'Public meetup page: agendas, seats, QR.', group: 'The club'},
     {id: 'events', title: 'The circuit', desc: 'Every meetup, mapped and dated.', group: 'The club'},
     {id: 'home', title: 'The invite', desc: 'The public landing page.', group: 'The club'},
     {id: 'admin', title: 'Meetup controls', desc: 'Create meetups, edit agendas, the keyring.', group: 'The back office', admin: true},
@@ -29,14 +30,18 @@ window.AIHC_CONFIG = (function(){
   ];
 
   /* Root-level pages; everything else lives under deck/. 'feed' stays routable for old links. */
-  var ROOT_PAGES = {feed: 1, chat: 1, waterville: 1, portland: 1, recipes: 1, members: 1, events: 1, rsvp: 1, lend: 1};
+  var ROOT_PAGES = {feed: 1, chat: 1, waterville: 1, portland: 1, miami: 1, recipes: 1, members: 1, events: 1, rsvp: 1, lend: 1};
 
   /* The circuit map: where each chapter sits on the hand-drawn Maine SVG
      (viewBox 0 0 400 520 in events.html). One line per town as chapters open;
-     the server's CHAPTERS map (server/server.js) names the same towns for email. */
+     the server's CHAPTERS map (server/server.js) names the same towns for email.
+     A town outside Maine names its state in `place` (the pages assume Maine otherwise) and sits
+     in a framed corner of the map: `inset` is the state's name on the frame, `box` the frame. */
   var CITY_POINTS = {
     waterville: {x: 156, y: 334, label: 'Waterville', page: 'waterville.html'},
-    portland:   {x: 110, y: 427, label: 'Portland', page: 'portland.html'}
+    portland:   {x: 110, y: 427, label: 'Portland', page: 'portland.html'},
+    miami:      {x: 278, y: 482, label: 'Miami', page: 'miami.html', place: 'Florida',
+                 inset: 'Florida', box: {x: 258, y: 442, w: 134, h: 72}}
   };
 
   function deckHref(id){

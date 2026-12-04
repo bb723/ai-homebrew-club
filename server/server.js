@@ -77,6 +77,7 @@ function calStamp(d) {
 const CHAPTERS = {
   waterville: { label: 'Waterville, Maine', page: 'https://aihomebrewclub.com/waterville.html' },
   portland: { label: 'Portland, Maine', page: 'https://aihomebrewclub.com/portland.html' },
+  miami: { label: 'Miami, Florida', page: 'https://aihomebrewclub.com/miami.html' },
 };
 function chapterOf(city) {
   return CHAPTERS[String(city || '').toLowerCase()] || { label: 'Maine', page: 'https://aihomebrewclub.com/events.html' };

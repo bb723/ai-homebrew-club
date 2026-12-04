@@ -97,7 +97,7 @@
     <div class="band">
       <div>
         <div class="names" id="names"></div>
-        <div class="meta" id="meta">Waterville &middot; Portland, Maine. Free, no vendors.</div>
+        <div class="meta" id="meta">Waterville &middot; Portland, Maine &middot; Miami, Florida. Free, no vendors.</div>
       </div>
       <span class="url">aihomebrewclub.com/signup</span>
     </div>
@@ -112,8 +112,8 @@
 <div class="bleedpage"><div class="bleedwrap" id="bleedwrap"></div></div>
 
 <script src="assets/qrlib.js"></script>
-<script src="assets/config.js?v=7"></script>
-<script src="assets/site.js?v=5"></script>
+<script src="assets/config.js?v=8"></script>
+<script src="assets/site.js?v=7"></script>
 <script>
 (function(){
   'use strict';
@@ -122,10 +122,17 @@
   var q = new URLSearchParams(location.search);
   var who = (q.get('who') || 'Brett Brockway').split('|')
     .map(function(s){ return s.trim().slice(0, 40); }).filter(Boolean).slice(0, 3);
-  var towns = Object.keys(CFG.CITY_POINTS).map(function(c){ return CFG.CITY_POINTS[c].label; });
+  /* the towns, grouped by state: "Waterville · Portland, Maine · Miami, Florida" */
+  var groups = [], byPlace = {};
+  Object.keys(CFG.CITY_POINTS).forEach(function(c){
+    var pt = CFG.CITY_POINTS[c], place = pt.place || 'Maine';
+    if (!byPlace[place]){ byPlace[place] = {place: place, towns: []}; groups.push(byPlace[place]); }
+    byPlace[place].towns.push(pt.label);
+  });
+  var towns = groups.map(function(g){ return g.towns.join(' · ') + ', ' + g.place; });
 
   $('names').innerHTML = who.map(function(n){ return '<span class="name">' + esc(n) + '</span>'; }).join('');
-  $('meta').innerHTML = esc(towns.join(' · ')) + ', Maine. Free, no vendors.';
+  $('meta').innerHTML = esc(towns.join(' · ')) + '. Free, no vendors.';
 
   function qrSvg(url){
     try{

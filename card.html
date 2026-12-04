@@ -89,8 +89,8 @@
 </div>
 
 <script src="assets/qrlib.js"></script>
-<script src="assets/config.js?v=7"></script>
-<script src="assets/site.js?v=5"></script>
+<script src="assets/config.js?v=8"></script>
+<script src="assets/site.js?v=7"></script>
 <script>
 (function(){
   'use strict';
@@ -102,7 +102,8 @@
 
   var COPY = {
     waterville: { kicker: 'One hour, and one problem off your plate.', bring: 'A laptop or phone, and one real task.' },
-    portland: { kicker: 'Two hours, and your project further along.', bring: 'A laptop and one real project.' }
+    portland: { kicker: 'Two hours, and your project further along.', bring: 'A laptop and one real project.' },
+    miami: { kicker: 'Two hours, and your project further along.', bring: 'A laptop and one real project.' }
   };
   var GENERAL = { kicker: 'Neighbors teaching neighbors to put AI to work.', bring: 'A laptop or phone, and one real task.' };
   var NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
@@ -139,7 +140,7 @@
 
     document.title = 'Card: ' + e.title + ' · The AI Homebrew Club';
     $('cChapter').innerHTML = pt
-      ? '<b>Chapter ' + String(towns.indexOf(e.city) + 1).padStart(2, '0') + '</b> &middot; ' + esc(pt.label) + ', Maine'
+      ? '<b>Chapter ' + String(towns.indexOf(e.city) + 1).padStart(2, '0') + '</b> &middot; ' + esc(pt.label) + ', ' + esc(pt.place || 'Maine')
       : '<b>The AI Homebrew Club</b> &middot; Maine';
     $('cKicker').textContent = copy.kicker;
     $('cTitle').textContent = e.title;

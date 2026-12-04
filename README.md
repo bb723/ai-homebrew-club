@@ -22,6 +22,7 @@ Zero-build GitHub Pages site at **aihomebrewclub.com** (see `CNAME`). Plain HTML
 | `events.html` | The circuit: a hand-drawn Maine map with a pin per chapter town, plus a month calendar of every meetup (town positions live in `CITY_POINTS` in config.js) |
 | `waterville.html` | Chapter 01, Waterville: the next meetup with its live agenda, seat count and per-event QR, plus the record of past meetups |
 | `portland.html` | Chapter 02, Portland: the same live card and record, plus how that table runs (once a month, two hours, twelve seats, project-based) |
+| `miami.html` | Chapter 03, Miami: the same page for the club's first table outside Maine, in the common area at Panorama Tower, 1100 Brickell Bay Drive (first table Thursday, January 7, 2027). Its `CITY_POINTS` entry carries `place: 'Florida'`, so the cards and the sign-up page name the right state, and the pin draws in a framed corner of the circuit map |
 
 Link previews on every page use `share-card.png`, an evergreen card with no date or town on it; `portland.html` uses `share-card-portland.png` (chapter, cadence, venue, still no date) (the dated `invite-card.png` from the first meetup stays in the repo only for old cached links).
 
@@ -58,7 +59,7 @@ Load order contract for gated pages: `club.css` in `<head>` → inline gate mark
 A chapter is one public page plus a few registrations. `portland.html` is the template (Chapter 02); `waterville.html` is the original.
 
 1. Copy `portland.html` to `<town>.html`: set `CITY` in its script, the folio (Chapter NN), the copy, and the masthead's `here` link.
-2. `assets/config.js`: add the town to `CITY_POINTS` (x/y on the map's 400×520 viewBox, label, page), to `DECKS` (the members' nav), and to `ROOT_PAGES`.
+2. `assets/config.js`: add the town to `CITY_POINTS` (x/y on the map's 400×520 viewBox, label, page; outside Maine add `place` for the state, and `inset` plus `box` so the pin draws in a framed corner, as Miami does), to `DECKS` (the members' nav), and to `ROOT_PAGES`.
 3. `assets/site.js`: add `<town>.html` to `PAGE_IDS`.
 4. Add the town's link to every public masthead (index, events, waterville, portland, recipes, lend; rsvp's carries `data-city` so the page can mark the meetup's own chapter).
 5. `server/server.js`: add the town to `CHAPTERS` so confirmations, reminders and calendar invites name the right page and place.
@@ -112,7 +113,7 @@ then open `http://localhost:8000` (`localhost` is in `SITE_HOSTS`, so nav behave
 
 Push to `master`; GitHub Pages serves the root. Two cautions:
 
-- GitHub Pages caches assets ~10 minutes. After editing an already-deployed shared asset (`site.css`, `club.js`, …), bump the `?v=N` query on its `<link>`/`<script>` tags (and the `@import` in club.css) if the change must land atomically with the HTML. Currently `site.css`/`club.css` `?v=4`, `site.js` `?v=5` and `config.js` `?v=6` (deck pages still reference the older tags until the decks move to the Bulletin).
+- GitHub Pages caches assets ~10 minutes. After editing an already-deployed shared asset (`site.css`, `club.js`, …), bump the `?v=N` query on its `<link>`/`<script>` tags (and the `@import` in club.css) if the change must land atomically with the HTML. Currently `site.css`/`club.css` `?v=4`, `site.js` `?v=7` and `config.js` `?v=8` (deck pages still reference the older tags until the decks move to the Bulletin).
 - Always push with git, never the GitHub web UI (25 MB upload cap; the walkthrough videos in `assets/` are larger).
 
 The three `assets/*.mp4` walkthrough videos (VS Code install, Claude Code install, working with Claude) are workshop material — nothing on the site links them.

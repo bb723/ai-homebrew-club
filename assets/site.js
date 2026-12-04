@@ -78,7 +78,7 @@
   try { session = JSON.parse(localStorage.getItem('aihc_member_v1') || 'null'); } catch(e){}
   if (!viewer || !viewer.name) return;
 
-  var PAGE_IDS = {'': 'home', 'index.html': 'home', 'waterville.html': 'waterville', 'portland.html': 'portland', 'events.html': 'events',
+  var PAGE_IDS = {'': 'home', 'index.html': 'home', 'waterville.html': 'waterville', 'portland.html': 'portland', 'miami.html': 'miami', 'events.html': 'events',
                   'recipes.html': 'recipes', 'chat.html': 'chat', 'feed.html': 'feed', 'members.html': 'members'};
   var file = location.pathname.split('/').pop();
   var current = PAGE_IDS.hasOwnProperty(file) ? PAGE_IDS[file] : null;

@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F2F2EF">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<meta name="description" content="A free class in Waterville and Portland, Maine: bring one real task from your week and leave with it done. Neighbors teaching neighbors to put AI to work. No tickets, no vendors.">
+<meta name="description" content="A free class in Waterville and Portland, Maine, and Miami, Florida: bring one real task from your week and leave with it done. Neighbors teaching neighbors to put AI to work. No tickets, no vendors.">
 <meta property="og:title" content="The AI Homebrew Club">
-<meta property="og:description" content="Neighbors teaching neighbors to put AI to work. A free class in Waterville and Portland, Maine. No tickets, no vendors.">
+<meta property="og:description" content="Neighbors teaching neighbors to put AI to work. A free class in Waterville and Portland, Maine, and Miami, Florida. No tickets, no vendors.">
 <meta property="og:image" content="https://aihomebrewclub.com/share-card.png">
 <meta property="og:url" content="https://aihomebrewclub.com/">
 <meta property="og:type" content="website">
@@ -461,6 +461,7 @@
       <li><a href="events.html">The circuit</a></li>
       <li><a href="waterville.html">Waterville</a></li>
       <li><a href="portland.html">Portland</a></li>
+      <li><a href="miami.html">Miami</a></li>
       <li><a href="signup.html">Join the club</a></li>
       <li><a href="recipes.html">The recipe box</a></li>
       <li><a href="lend.html">Lend a room</a></li>
@@ -478,8 +479,8 @@
 </footer>
 
 <script>document.documentElement.classList.add('js');</script>
-<script src="assets/config.js?v=7"></script>
-<script src="assets/site.js?v=6"></script>
+<script src="assets/config.js?v=8"></script>
+<script src="assets/site.js?v=7"></script>
 <script>
 (function(){
   'use strict';
@@ -550,6 +551,7 @@
     return DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate();
   }
   function townOf(e){ var pt = CFG.CITY_POINTS[e.city]; return pt ? pt.label : (e.city || '').replace(/^\w/, function(c){ return c.toUpperCase(); }); }
+  function pageOf(e){ var pt = CFG.CITY_POINTS[e.city]; return (pt && pt.page) || 'events.html'; }
   function rsvpHref(e){ return 'rsvp.html?event=' + encodeURIComponent(e.id) + '&ref=home'; }
 
   /* the tear-off tabs: one per chair, the taken ones gone */
@@ -582,7 +584,7 @@
         tabs(e) +
         '<div class="go"><a class="btn btn-primary" href="' + esc(rsvpHref(e)) + '">' + (full ? 'Join the waitlist' : 'Save a seat') + '</a>' +
           (e.gcal ? '<a href="' + esc(e.gcal) + '" target="_blank" rel="noopener">Add to calendar</a>' : '') +
-          '<a href="' + esc(e.city === 'portland' ? 'portland.html' : 'waterville.html') + '">The agenda</a></div>' +
+          '<a href="' + esc(pageOf(e)) + '">The agenda</a></div>' +
       '</div></div>';
   }
   /* a bar opens in place; any number may be open */
