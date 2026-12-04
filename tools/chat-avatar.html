@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat avatar &middot; The AI Homebrew Club</title>
+<meta name="robots" content="noindex">
+<style>
+  /* The square picture for a town's group chat (Signal, WhatsApp, Teams): the town's postcard
+     from CITY_POINTS, a charcoal band, the club's name small and the town's name big. Chat apps
+     crop avatars to a circle, so everything that matters sits inside the inscribed circle.
+     Render it with the site served from the repo root, one town per run:
+       chrome --headless=new --hide-scrollbars --window-size=1024,1024 --screenshot=miami.png
+         "http://localhost:8000/tools/chat-avatar.html?city=miami" */
+  @font-face{font-family:'Epilogue';font-style:normal;font-weight:100 900;src:url(../assets/fonts/epilogue.woff2) format('woff2')}
+  html,body{margin:0}
+  .av{position:relative; width:1024px; height:1024px; overflow:hidden; background:#191919; color:#F2F2EF; font-family:'Epilogue','Helvetica Neue',Arial,sans-serif}
+  .av img{position:absolute; left:0; top:0; width:1024px; height:1024px; object-fit:cover; display:block}
+  .av .band{position:absolute; left:0; right:0; bottom:0; height:400px; background:linear-gradient(to bottom, rgba(25,25,25,0) 0, rgba(25,25,25,.92) 120px, #191919 100%)}
+  .av .club{position:absolute; left:0; right:0; top:708px; margin:0; text-align:center; font-weight:500; font-size:30px; letter-spacing:.14em; text-transform:uppercase; color:#C9C9C4}
+  .av .town{position:absolute; left:0; right:0; top:752px; margin:0; text-align:center; font-weight:900; font-size:150px; line-height:1; letter-spacing:-.04em; white-space:nowrap}
+  .av .town.long{font-size:118px; top:770px}
+</style>
+</head>
+<body>
+<div class="av">
+  <img id="pic" alt="">
+  <div class="band"></div>
+  <p class="club">The AI Homebrew Club</p>
+  <p class="town" id="town"></p>
+</div>
+<script src="../assets/config.js?v=9"></script>
+<script>
+  var city = (new URLSearchParams(location.search).get('city') || 'waterville').toLowerCase();
+  var pt = AIHC_CONFIG.CITY_POINTS[city] || AIHC_CONFIG.CITY_POINTS.waterville;
+  var pic = pt.pic;
+  var img = document.getElementById('pic');
+  img.src = '../' + pic.src;
+  img.style.objectPosition = pic.pos || 'center';
+  var town = document.getElementById('town');
+  town.textContent = pt.label;
+  if (pt.label.length > 7) town.classList.add('long');
+  document.title = 'Chat avatar: ' + pt.label + ' · The AI Homebrew Club';
+</script>
+</body>
+</html>
