@@ -45,6 +45,9 @@
   .fg{display:grid; grid-template-columns:1fr 1fr; gap:14px 16px}
   .fg .span{grid-column:1 / -1}
   #rsvpForm{gap:16px}
+  .smsok{display:flex; gap:10px; align-items:flex-start; font-size:var(--step-small); color:var(--ink-2); line-height:1.5; cursor:pointer}
+  .smsok input{margin:3px 0 0; accent-color:var(--accent); width:16px; height:16px; flex:none}
+  .smsok b{color:var(--ink)}
   .done{display:none}
   .done > * + *{margin-top:14px}
   .done h2{font-size:var(--step-head); font-weight:900; letter-spacing:-.02em; line-height:1.1}
@@ -99,7 +102,7 @@
     <div class="topline"><span class="d" id="topDate">The next meetup</span><span class="w" id="topWhere">Checking the calendar&hellip;</span></div>
     <figure class="townpic"><img id="townPic" src="assets/post-office-waterville-maine-87288.jpg" width="1920" height="1220" decoding="async" fetchpriority="high" alt="The Waterville post office on a linen postcard from the 1930s or 40s, with its columns, a flag and the elm out front"></figure>
     <p class="sayline"><span id="evTown">Waterville</span>: <span id="evTitle">The AI Homebrew Club, free, and it always will be</span></p>
-    <p class="lede">First come, first served, and a waitlist that actually works. We&rsquo;ll email the welcome note and text you the morning of.</p>
+    <p class="lede">First come, first served, and a waitlist that actually works. We&rsquo;ll email the welcome note, and text a reminder if you ask for one.</p>
     <a class="btn btn-yellow btn-lg jump" href="#rsvpForm">Save my seat</a>
     <div class="card evc">
       <div class="top">
@@ -122,15 +125,16 @@
       <div class="fg">
         <div class="field span"><label for="fName">Your name</label><input class="input" type="text" id="fName" maxlength="80" autocomplete="name"></div>
         <div class="field"><label for="fEmail">Email <span class="opt">&middot; for the welcome note</span></label><input class="input" type="text" id="fEmail" maxlength="160" autocomplete="email" inputmode="email"></div>
-        <div class="field"><label for="fPhone">Cell phone <span class="opt">&middot; for day-of texts</span></label><input class="input mono" type="text" id="fPhone" maxlength="40" autocomplete="tel" inputmode="tel"></div>
+        <div class="field"><label for="fPhone">Cell phone <span class="opt">&middot; so we can reach you on the day</span></label><input class="input mono" type="text" id="fPhone" maxlength="40" autocomplete="tel" inputmode="tel"></div>
         <div class="field"><label for="fBiz">Business or trade <span class="opt">&middot; optional</span></label><input class="input" type="text" id="fBiz" maxlength="160" autocomplete="organization"></div>
         <div class="field"><label for="fGuest">Bringing a neighbor? <span class="opt">&middot; their name saves them a seat</span></label><input class="input" type="text" id="fGuest" maxlength="80" autocomplete="off" placeholder="Their name, or leave blank"></div>
         <div class="field span"><label for="fNote">One task eating your week <span class="opt">&middot; optional, we may work it live</span></label><textarea class="input textarea" id="fNote" maxlength="500"></textarea></div>
       </div>
+      <label class="smsok"><input type="checkbox" id="fSms"><span><b>Text me reminders about this meetup.</b> Optional. By checking this box you agree to receive text messages from the AI Homebrew Club at the cell number above about meetups you have signed up for: a reminder the day before, a reminder the day of, and a change of time or place if there is one. Consent is not a condition of saving a seat. Message frequency varies, up to 4 messages per meetup. Message and data rates may apply. Reply STOP to opt out, HELP for help. See the <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms</a>.</span></label>
       <label class="hp">Website<input type="text" id="fWebsite" tabindex="-1" autocomplete="off"></label>
       <span class="err" id="fErr"></span>
       <button class="btn btn-primary btn-lg" id="fGo" type="submit">Save my seat</button>
-      <p class="fine">No tickets, no vendors, no list sold to anyone. Cancel any time from the email.</p>
+      <p class="fine">No tickets, no vendors, no list sold to anyone. Cancel any time from the email. <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></p>
     </form>
 
     <div class="done" id="doneSeat">
@@ -349,6 +353,7 @@
     var payload = {
       event: EVENT, name: $('fName').value.trim(), email: $('fEmail').value.trim(),
       phone: $('fPhone').value.trim(), biz: $('fBiz').value.trim(),
+      sms: $('fSms').checked,
       guest: guestName(), note: $('fNote').value.trim(),
       website: $('fWebsite').value, ref: REF
     };

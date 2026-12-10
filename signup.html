@@ -36,6 +36,9 @@
   .fg{display:grid; grid-template-columns:1fr 1fr; gap:14px 16px}
   .fg .span{grid-column:1 / -1}
   #signupForm{gap:16px}
+  .smsok{display:flex; gap:10px; align-items:flex-start; font-size:var(--step-small); color:var(--ink-2); line-height:1.5; cursor:pointer}
+  .smsok input{margin:3px 0 0; accent-color:var(--accent); width:16px; height:16px; flex:none}
+  .smsok b{color:var(--ink)}
 
   /* the towns: one tile per chapter, a checkbox each, the next table under the name */
   .towns{display:grid; grid-template-columns:1fr 1fr; gap:12px}
@@ -113,13 +116,14 @@
       <div class="fg">
         <div class="field span"><label for="fName">Your name</label><input class="input" type="text" id="fName" maxlength="80" autocomplete="name"></div>
         <div class="field"><label for="fEmail">Email <span class="opt">&middot; where the notes go</span></label><input class="input" type="text" id="fEmail" maxlength="160" autocomplete="email" inputmode="email"></div>
-        <div class="field"><label for="fPhone">Cell phone <span class="opt">&middot; optional, for day-of texts</span></label><input class="input mono" type="text" id="fPhone" maxlength="40" autocomplete="tel" inputmode="tel"></div>
+        <div class="field"><label for="fPhone">Cell phone <span class="opt">&middot; optional</span></label><input class="input mono" type="text" id="fPhone" maxlength="40" autocomplete="tel" inputmode="tel"></div>
         <div class="field span"><label for="fBiz">Business or trade <span class="opt">&middot; optional</span></label><input class="input" type="text" id="fBiz" maxlength="160" autocomplete="organization"></div>
       </div>
+      <label class="smsok"><input type="checkbox" id="fSms"><span><b>Text me reminders about my town&rsquo;s meetups.</b> Optional. By checking this box you agree to receive text messages from the AI Homebrew Club at the cell number above about meetups in the towns you picked: when a table is on the calendar, a reminder before it, and a change of time or place if there is one. Consent is not a condition of joining. Message frequency varies, up to 4 messages per meetup. Message and data rates may apply. Reply STOP to opt out, HELP for help. See the <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms</a>.</span></label>
       <label class="hp">Website<input type="text" id="fWebsite" tabindex="-1" autocomplete="off"></label>
       <span class="err" id="fErr"></span>
       <button class="btn btn-primary btn-lg" id="fGo" type="submit">Put me on the list</button>
-      <p class="fine">Free, and it always will be. A welcome note lands in your email with the next table and a link to save a seat.</p>
+      <p class="fine">Free, and it always will be. A welcome note lands in your email with the next table and a link to save a seat. <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></p>
     </form>
 
     <div class="done" id="doneJoin">
@@ -211,6 +215,7 @@
       method: 'POST', headers: {'Content-Type': 'text/plain'},
       body: JSON.stringify({
         cities: cities, name: name, email: email, phone: $('fPhone').value.trim(), biz: $('fBiz').value.trim(),
+        sms: $('fSms').checked,
         website: $('fWebsite').value, ref: REF
       })
     }).then(function(r){ return r.json(); }).then(function(d){
