@@ -130,7 +130,9 @@
         <div class="field"><label for="fGuest">Bringing a neighbor? <span class="opt">&middot; their name saves them a seat</span></label><input class="input" type="text" id="fGuest" maxlength="80" autocomplete="off" placeholder="Their name, or leave blank"></div>
         <div class="field span"><label for="fNote">One task eating your week <span class="opt">&middot; optional, we may work it live</span></label><textarea class="input textarea" id="fNote" maxlength="500"></textarea></div>
       </div>
-      <label class="smsok"><input type="checkbox" id="fSms"><span><b>Text me reminders about this meetup.</b> Optional. By checking this box you agree to receive text messages from the AI Homebrew Club at the cell number above about meetups you have signed up for: a reminder the day before, a reminder the day of, and a change of time or place if there is one. Consent is not a condition of saving a seat. Message frequency varies, up to 4 messages per meetup. Message and data rates may apply. Reply STOP to opt out, HELP for help. See the <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms</a>.</span></label>
+      <label class="smsok"><input type="checkbox" id="fSms"><span>I consent to receive text message reminders from the AI Homebrew Club (Brett Brockway) at the phone number provided about meetups I have signed up for, including a change of time or place. Message frequency may vary, up to 4 messages per meetup. Message and data rates may apply. Reply HELP for help or STOP to opt out.</span></label>
+      <label class="smsok"><input type="checkbox" id="fSmsNews"><span>I consent to receive text messages from the AI Homebrew Club (Brett Brockway) at the phone number provided announcing new meetups and club news. Message frequency may vary, up to 4 messages per month. Message and data rates may apply. Reply HELP for help or STOP to opt out.</span></label>
+      <p class="fine smsnote">Both boxes are optional. You can save a seat or join without either. <a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms</a></p>
       <label class="hp">Website<input type="text" id="fWebsite" tabindex="-1" autocomplete="off"></label>
       <span class="err" id="fErr"></span>
       <button class="btn btn-primary btn-lg" id="fGo" type="submit">Save my seat</button>
@@ -353,7 +355,7 @@
     var payload = {
       event: EVENT, name: $('fName').value.trim(), email: $('fEmail').value.trim(),
       phone: $('fPhone').value.trim(), biz: $('fBiz').value.trim(),
-      sms: $('fSms').checked,
+      sms: $('fSms').checked, smsNews: $('fSmsNews').checked,
       guest: guestName(), note: $('fNote').value.trim(),
       website: $('fWebsite').value, ref: REF
     };

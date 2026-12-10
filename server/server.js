@@ -256,6 +256,8 @@ async function init() {
   /* text consent: the moment someone ticked "text me reminders" on the seat form, or '' if they
      never did. Nobody is texted without one; a phone number alone is not consent. */
   await pool.query("ALTER TABLE aihc_rsvps ADD COLUMN IF NOT EXISTS sms_ok text NOT NULL DEFAULT ''");
+  /* a second, separate consent: texts announcing new meetups and club news */
+  await pool.query("ALTER TABLE aihc_rsvps ADD COLUMN IF NOT EXISTS sms_news text NOT NULL DEFAULT ''");
   await pool.query("ALTER TABLE aihc_events ADD COLUMN IF NOT EXISTS start_time text NOT NULL DEFAULT ''");
   /* how long the meetup runs: the calendar invite's end, the reminders' range, the 'one hour' copy */
   await pool.query('ALTER TABLE aihc_events ADD COLUMN IF NOT EXISTS minutes integer NOT NULL DEFAULT 60');
@@ -372,6 +374,8 @@ async function init() {
   await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS aihc_roster_token ON aihc_roster (token)');
   /* text consent on the sign-up page, same rule as aihc_rsvps.sms_ok */
   await pool.query("ALTER TABLE aihc_roster ADD COLUMN IF NOT EXISTS sms_ok text NOT NULL DEFAULT ''");
+  /* a second, separate consent: texts announcing new meetups and club news */
+  await pool.query("ALTER TABLE aihc_roster ADD COLUMN IF NOT EXISTS sms_news text NOT NULL DEFAULT ''");
   /* who holds the room: the people who own a town's venue booking. They get a separate note when a
      table's invites go out, with token-signed links to confirm or flag a problem; the answers sit in
      aihc_room_checks, one row per table and holder */
@@ -832,8 +836,8 @@ app.post('/rsvp', async (req, res) => {
     const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const ts = new Date().toISOString();
     await pool.query(
-      'INSERT INTO aihc_rsvps (id, event, name, contact, email, phone, biz, note, status, ts, ref, guest_name, sms_ok) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)',
-      [id, key, name, contact, email, phone, biz, note, status, ts, ref, guest, (body.sms === true && phone) ? ts : '']
+      'INSERT INTO aihc_rsvps (id, event, name, contact, email, phone, biz, note, status, ts, ref, guest_name, sms_ok, sms_news) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)',
+      [id, key, name, contact, email, phone, biz, note, status, ts, ref, guest, (body.sms === true && phone) ? ts : '', (body.smsNews === true && phone) ? ts : '']
     );
     const newTaken = status === 'seat' ? taken + party : taken;
     const who = name + (biz ? ' (' + biz + ')' : '');
@@ -2879,13 +2883,14 @@ app.post('/signup', async (req, res) => {
     let optout = '';
     for (const city of cities) {
       await pool.query(
-        "INSERT INTO aihc_roster (city, email, name, phone, biz, token, status, last_event, ts, sms_ok) VALUES ($1,$2,$3,$4,$5,$6,'in','',$7,$8) " +
+        "INSERT INTO aihc_roster (city, email, name, phone, biz, token, status, last_event, ts, sms_ok, sms_news) VALUES ($1,$2,$3,$4,$5,$6,'in','',$7,$8,$9) " +
         "ON CONFLICT (city, email) DO UPDATE SET " +
         "name = CASE WHEN EXCLUDED.name <> '' THEN EXCLUDED.name ELSE aihc_roster.name END, " +
         "phone = CASE WHEN EXCLUDED.phone <> '' THEN EXCLUDED.phone ELSE aihc_roster.phone END, " +
         "sms_ok = CASE WHEN EXCLUDED.sms_ok <> '' THEN EXCLUDED.sms_ok ELSE aihc_roster.sms_ok END, " +
+        "sms_news = CASE WHEN EXCLUDED.sms_news <> '' THEN EXCLUDED.sms_news ELSE aihc_roster.sms_news END, " +
         "biz = CASE WHEN EXCLUDED.biz <> '' THEN EXCLUDED.biz ELSE aihc_roster.biz END, status = 'in' /*q:signup-upsert*/",
-        [city, email, name, phone, biz, newToken(), ts, (body.sms === true && phone) ? ts : '']);
+        [city, email, name, phone, biz, newToken(), ts, (body.sms === true && phone) ? ts : '', (body.smsNews === true && phone) ? ts : '']);
       const tok = await pool.query('SELECT token FROM aihc_roster WHERE city = $1 AND email = $2 /*q:signup-token*/', [city, email]);
       if (!optout && tok.rows.length) optout = rosterUrl('optout', tok.rows[0].token);
       const place = chapterOf(city).label;

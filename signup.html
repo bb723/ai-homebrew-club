@@ -119,7 +119,9 @@
         <div class="field"><label for="fPhone">Cell phone <span class="opt">&middot; optional</span></label><input class="input mono" type="text" id="fPhone" maxlength="40" autocomplete="tel" inputmode="tel"></div>
         <div class="field span"><label for="fBiz">Business or trade <span class="opt">&middot; optional</span></label><input class="input" type="text" id="fBiz" maxlength="160" autocomplete="organization"></div>
       </div>
-      <label class="smsok"><input type="checkbox" id="fSms"><span><b>Text me reminders about my town&rsquo;s meetups.</b> Optional. By checking this box you agree to receive text messages from the AI Homebrew Club at the cell number above about meetups in the towns you picked: when a table is on the calendar, a reminder before it, and a change of time or place if there is one. Consent is not a condition of joining. Message frequency varies, up to 4 messages per meetup. Message and data rates may apply. Reply STOP to opt out, HELP for help. See the <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms</a>.</span></label>
+      <label class="smsok"><input type="checkbox" id="fSms"><span>I consent to receive text message reminders from the AI Homebrew Club (Brett Brockway) at the phone number provided about meetups I have signed up for, including a change of time or place. Message frequency may vary, up to 4 messages per meetup. Message and data rates may apply. Reply HELP for help or STOP to opt out.</span></label>
+      <label class="smsok"><input type="checkbox" id="fSmsNews"><span>I consent to receive text messages from the AI Homebrew Club (Brett Brockway) at the phone number provided announcing new meetups and club news. Message frequency may vary, up to 4 messages per month. Message and data rates may apply. Reply HELP for help or STOP to opt out.</span></label>
+      <p class="fine smsnote">Both boxes are optional. You can save a seat or join without either. <a href="privacy.html">Privacy Policy</a> | <a href="terms.html">Terms</a></p>
       <label class="hp">Website<input type="text" id="fWebsite" tabindex="-1" autocomplete="off"></label>
       <span class="err" id="fErr"></span>
       <button class="btn btn-primary btn-lg" id="fGo" type="submit">Put me on the list</button>
@@ -215,7 +217,7 @@
       method: 'POST', headers: {'Content-Type': 'text/plain'},
       body: JSON.stringify({
         cities: cities, name: name, email: email, phone: $('fPhone').value.trim(), biz: $('fBiz').value.trim(),
-        sms: $('fSms').checked,
+        sms: $('fSms').checked, smsNews: $('fSmsNews').checked,
         website: $('fWebsite').value, ref: REF
       })
     }).then(function(r){ return r.json(); }).then(function(d){
